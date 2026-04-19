@@ -1,0 +1,36 @@
+name: Import Users-8
+
+on:
+  workflow_dispatch: # 手动触发
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests
+
+      - name: Run import script
+        env:
+          # 确保你在 GitHub Repo Settings -> Secrets 中配置了这些变量
+          DST_TENANT_ID: ${{ secrets.DST_TENANT_ID }}
+          DST_CLIENT_ID: ${{ secrets.DST_CLIENT_ID }}
+          DST_CLIENT_SECRET: ${{ secrets.DST_CLIENT_SECRET }}
+        run: |
+          # 运行前先确认文件是否存在，避免路径错误
+          if [ -f "import_users.py" ]; then
+            python -u import_users.py
+          else
+            echo "Error: import_users.py not found in root directory!"
+            exit 1
+          fi
